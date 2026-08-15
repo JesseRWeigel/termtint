@@ -142,3 +142,39 @@ class TestEmitters(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNamesCannotSmuggle(unittest.TestCase):
+    """The privacy scan found this leak in working code, so it is pinned here as well.
+
+    A theme file gets published to a dotfiles repository. Whatever is in its name goes with it.
+    """
+
+    def test_a_key_shaped_filename_does_not_survive_into_a_theme(self):
+        from termtint.emit import _safe_name
+        secret = "sk-live-" + "A1B2C3D4E5F6G7H8"
+        cleaned = _safe_name(secret)
+        self.assertNotIn(secret, cleaned)
+        self.assertNotIn("A1B2C3D4E5F6G7H8", cleaned)
+
+    def test_a_path_keeps_only_its_last_component(self):
+        from termtint.emit import _safe_name
+        for path in ("/home/someuser/Pictures/dawn.png", r"C:\Users\someuser\pics\dawn.png"):
+            cleaned = _safe_name(path)
+            self.assertNotIn("someuser", cleaned, f"{path} leaked the user name")
+            self.assertIn("dawn", cleaned)
+
+    def test_a_plain_label_is_left_alone(self):
+        from termtint.emit import _safe_name
+        # The sanitiser has to keep working names usable, or it will simply be bypassed.
+        self.assertEqual(_safe_name("sunset over water 2024"), "sunset over water 2024")
+
+    def test_the_default_name_is_distinct_per_theme_and_survives_sanitising(self):
+        from termtint.cli import _letters
+        from termtint.emit import _safe_name
+        first, second = cached_build("vivid"), cached_build("forest")
+        names = [f"termtint {_letters(t.fingerprint()[:8])}" for t in (first, second)]
+        self.assertNotEqual(names[0], names[1])
+        for name in names:
+            self.assertEqual(_safe_name(name), name,
+                             "the default name is eaten by the project's own sanitiser")

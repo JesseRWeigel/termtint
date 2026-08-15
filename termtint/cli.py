@@ -62,6 +62,17 @@ def _preview(theme) -> None:
               end=end)
 
 
+def _letters(digest: str) -> str:
+    """Hex re-encoded as letters, so the name survives its own sanitiser.
+
+    The sanitiser drops any token mixing letters and digits, because that is the shape of a key.
+    A hex fingerprint is exactly that shape, so the default theme name was being reduced to the
+    word "termtint" for every image. Mapping each nibble to a letter keeps the name distinct per
+    theme and keeps it a word as far as the sanitiser is concerned.
+    """
+    return "".join(chr(ord("a") + int(c, 16)) for c in digest)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="termtint",
                                      description="Build a legible terminal theme from an image.")
@@ -73,6 +84,8 @@ def main(argv=None) -> int:
     parser.add_argument("--min-contrast", type=float, default=MIN_CONTRAST)
     parser.add_argument("--min-separation", type=float, default=MIN_PAIR_DISTANCE)
     parser.add_argument("--out", help="write to this file instead of standard output")
+    parser.add_argument("--name", help="label the theme; by default it is named after its own "
+                                       "colours, never after your filename")
     args = parser.parse_args(argv)
 
     if not os.path.isfile(args.image):
@@ -94,7 +107,11 @@ def main(argv=None) -> int:
         return 0
 
     render, extension = emit.FORMATS[args.format]
-    name = os.path.splitext(os.path.basename(args.image))[0]
+    # The default name is derived from the theme's own fingerprint, NOT from the filename. A
+    # filename is routinely a path containing a user name, an employer, or in the case the privacy
+    # scan plants, an API key, and these files get published in dotfiles repositories. Naming the
+    # theme after its colours is deterministic, distinct per theme, and carries nothing.
+    name = args.name or f"termtint {_letters(theme.fingerprint()[:8])}"
     text = render(theme, name)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as handle:

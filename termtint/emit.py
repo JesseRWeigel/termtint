@@ -5,8 +5,10 @@ with each other in ways worth encoding once here rather than in every user's hea
 TOML with quoted `#rrggbb`, kitty wants bare `key value` lines, Windows Terminal wants a JSON
 object that goes inside an array in its settings file, and X resources want `*.color1: #rrggbb`.
 
-Nothing here interpolates a user supplied string into output without escaping it. A theme name
-comes from a filename, and a filename can contain a quote.
+Nothing here interpolates a user supplied string into output without escaping it, and the theme
+name is not taken from the image's filename at all. See `_safe_name`: the privacy scan proved that
+a filename reaches these files verbatim, and a filename is routinely a path naming a person, an
+employer, or an API key. The default name comes from the theme's own colours instead.
 """
 
 from __future__ import annotations
@@ -17,9 +19,41 @@ from .slots import SLOTS
 from .theme import Theme
 
 
+MAX_TOKEN = 12
+MAX_TOKENS = 4
+MAX_NAME = 32
+
+
 def _safe_name(name: str) -> str:
-    """A theme name reduced to something every one of these formats can hold literally."""
-    cleaned = "".join(c if c.isalnum() or c in "-_ " else "-" for c in name).strip()
+    """Reduce a theme name to a short human label that cannot smuggle anything.
+
+    Replacing punctuation with dashes is the obvious implementation and it leaks. The privacy scan
+    caught it: a file named after an API key is already nothing but letters, digits and dashes, so
+    the "sanitised" name was the key, unchanged, written into every emitted theme. People publish
+    these files in dotfiles repositories.
+
+    A name is a LABEL, not data, so only things that look like words survive. A token is kept if it
+    is alphabetic, or is a short run of digits like a year. Anything mixing letters and digits, and
+    anything longer than a short word, is dropped, because that is the shape of a key, a hash, a
+    session id or a token, and none of those is a word anybody meant as a name.
+    """
+    # Only the last path component. A caller passing a path as a label would otherwise publish
+    # every directory on the way to it, and a home directory names a person in one short word that
+    # every other rule here would happily keep.
+    name = name.replace("\\", "/").rstrip("/").split("/")[-1]
+
+    tokens = []
+    for token in "".join(c if c.isalnum() else " " for c in name).split():
+        if len(token) > MAX_TOKEN:
+            continue
+        if token.isdigit() and len(token) <= 4:
+            tokens.append(token)
+        elif token.isalpha():
+            tokens.append(token)
+        # Mixed letters and digits is dropped: that is what a secret looks like, not a word.
+        if len(tokens) >= MAX_TOKENS:
+            break
+    cleaned = " ".join(tokens)[:MAX_NAME].strip()
     return cleaned or "termtint"
 
 
