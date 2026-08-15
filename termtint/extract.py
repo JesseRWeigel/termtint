@@ -48,6 +48,24 @@ def load_pixels(path: str, max_side: int = 320) -> np.ndarray:
     return np.rint(composited).astype(np.uint8).reshape(-1, 3)
 
 
+def _squared_distances(points: np.ndarray, centres: np.ndarray) -> np.ndarray:
+    """Squared distance from every point to every centre, via the expansion rather than broadcast.
+
+    The obvious `((points[:, None, :] - centres[None, :, :]) ** 2).sum(2)` materialises an array of
+    n by k by 3 doubles, which for a quarter of a megapixel against forty centres is a hundred
+    megabytes allocated and thrown away on every iteration. Expanding the square turns the same
+    computation into one matrix multiply. The result is identical up to floating point rounding,
+    and `tests/test_extract.py` asserts that against the broadcast form.
+
+    Distances are clipped at zero because the expansion can produce a tiny negative for a point
+    sitting exactly on a centre, and a negative squared distance later becomes a NaN in the
+    k-means++ probability weights, which fails far from here and looks like a seeding bug.
+    """
+    point_norms = np.einsum("ij,ij->i", points, points)[:, None]
+    centre_norms = np.einsum("ij,ij->i", centres, centres)[None, :]
+    return np.maximum(point_norms - 2.0 * points @ centres.T + centre_norms, 0.0)
+
+
 def kmeans(points: np.ndarray, k: int, seed: int, iterations: int = 40) -> np.ndarray:
     """k-means over Oklab points. Returns k centres as Oklab rows.
 
@@ -76,7 +94,7 @@ def kmeans(points: np.ndarray, k: int, seed: int, iterations: int = 40) -> np.nd
         closest = np.minimum(closest, np.sum((points - centres[index]) ** 2, axis=1))
 
     for _ in range(iterations):
-        distances = np.sum((points[:, None, :] - centres[None, :, :]) ** 2, axis=2)
+        distances = _squared_distances(points, centres)
         labels = np.argmin(distances, axis=1)
         moved = False
         for index in range(k):
@@ -105,8 +123,7 @@ def candidates(path: str, count: int = 40, seed: int = 0) -> tuple[list[tuple[in
     lab = to_oklab(pixels)
     centres = kmeans(lab, count, seed=seed)
 
-    distances = np.sum((lab[:, None, :] - centres[None, :, :]) ** 2, axis=2)
-    labels = np.argmin(distances, axis=1)
+    labels = np.argmin(_squared_distances(lab, centres), axis=1)
     weights = np.bincount(labels, minlength=count).astype(np.float64) / len(lab)
 
     colours = [tuple(int(c) for c in from_oklab(centre)) for centre in centres]
