@@ -24,6 +24,16 @@ from .slots import CHROMATIC, Slot
 
 INFEASIBLE = 1e6   # a cost no feasible assignment can reach, used to forbid a pairing
 
+# Below this Oklab chroma a colour has no hue worth speaking of, and must not be allowed to fill a
+# family slot. This gate is not a refinement, it is load bearing. A grey's hue angle is whatever
+# floating point noise in the conversion happens to produce: pure mid grey comes out at 89.9
+# degrees rather than the 0.0 the guard in `color.hue_angle` was written to return, because a and b
+# are not exactly zero, only very small. Without this gate a photograph of fog assigns a grey to
+# the red slot at a hue error of two degrees, the assignment reports a perfect fit, and every
+# error message in the terminal turns grey. Measured: the achromatic fixture's noisiest cluster
+# reaches 0.030 chroma while the genuinely dim fixture's median colour is 0.056.
+MIN_CHROMA = 0.035
+
 
 def hungarian(cost: np.ndarray) -> list[int]:
     """Minimum cost assignment. Returns, for each row, the column it was assigned.
@@ -103,6 +113,8 @@ def slot_cost(slot: Slot, color, background) -> float:
     Lightness is where bright and normal differ. Both want to be readable against the background,
     and the bright variant wants to be further from it.
     """
+    if chroma(color) < MIN_CHROMA:
+        return INFEASIBLE
     hue_error = hue_difference(hue_angle(color), slot.hue)
     if hue_error > slot.tolerance:
         return INFEASIBLE
