@@ -1,0 +1,500 @@
+{
+  "achromatic_refusal": "this image has no colour in it: not one cluster carries enough chroma to stand for red, green, yellow, blue, magenta or cyan. A theme could still be produced, but every one of its sixteen colours would have been invented here rather than taken from the picture, so it would not be a theme from this image at all.",
+  "cases": [
+    {
+      "background": "#0c1219",
+      "dark": true,
+      "image": "vivid",
+      "slots": [
+        {
+          "contrast": 1.0334,
+          "hex": "#0c0d0f",
+          "hue_error": null,
+          "name": "black",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5187,
+          "hex": "#db4942",
+          "hue_error": 2.45,
+          "name": "red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.2566,
+          "hex": "#3da94e",
+          "hue_error": 3.718,
+          "name": "green",
+          "source": "image"
+        },
+        {
+          "contrast": 11.1759,
+          "hex": "#e5c63c",
+          "hue_error": 13.846,
+          "name": "yellow",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5205,
+          "hex": "#4877e5",
+          "hue_error": 0.28,
+          "name": "blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5624,
+          "hex": "#be51bc",
+          "hue_error": 0.066,
+          "name": "magenta",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 9.3819,
+          "hex": "#49c9c8",
+          "hue_error": 0.414,
+          "name": "cyan",
+          "source": "image"
+        },
+        {
+          "contrast": 11.5477,
+          "hex": "#c8cbce",
+          "hue_error": null,
+          "name": "white",
+          "source": "image"
+        },
+        {
+          "contrast": 1.7268,
+          "hex": "#3b3d40",
+          "hue_error": null,
+          "name": "bright_black",
+          "source": "image"
+        },
+        {
+          "contrast": 6.7137,
+          "hex": "#ff6a63",
+          "hue_error": 3.694,
+          "name": "bright_red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 9.2281,
+          "hex": "#5ccc6a",
+          "hue_error": 3.59,
+          "name": "bright_green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 15.4471,
+          "hex": "#ffea6d",
+          "hue_error": 9.894,
+          "name": "bright_yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7572,
+          "hex": "#6499ff",
+          "hue_error": 1.773,
+          "name": "bright_blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7487,
+          "hex": "#e56be2",
+          "hue_error": 0.044,
+          "name": "bright_magenta",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 13.0173,
+          "hex": "#73e8f0",
+          "hue_error": 6.59,
+          "name": "bright_cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 18.7463,
+          "hex": "#fdffff",
+          "hue_error": null,
+          "name": "bright_white",
+          "source": "image"
+        }
+      ],
+      "substituted": [],
+      "worst_pair_distance": 0.1004,
+      "worst_text_contrast": 4.5187
+    },
+    {
+      "background": "#0f1c18",
+      "dark": true,
+      "image": "forest",
+      "slots": [
+        {
+          "contrast": 1.1078,
+          "hex": "#0b0e0d",
+          "hue_error": null,
+          "name": "black",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5008,
+          "hex": "#ff1911",
+          "hue_error": 0.03,
+          "name": "red",
+          "source": "substituted"
+        },
+        {
+          "contrast": 4.5159,
+          "hex": "#608d4e",
+          "hue_error": 5.233,
+          "name": "green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 10.0282,
+          "hex": "#bfc999",
+          "hue_error": 7.663,
+          "name": "yellow",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5461,
+          "hex": "#6684ab",
+          "hue_error": 8.829,
+          "name": "blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.6003,
+          "hex": "#e600e7",
+          "hue_error": 0.235,
+          "name": "magenta",
+          "source": "substituted"
+        },
+        {
+          "contrast": 4.5438,
+          "hex": "#5b8994",
+          "hue_error": 19.609,
+          "name": "cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 10.7689,
+          "hex": "#c7ccca",
+          "hue_error": null,
+          "name": "white",
+          "source": "image"
+        },
+        {
+          "contrast": 1.6142,
+          "hex": "#3a3e3d",
+          "hue_error": null,
+          "name": "bright_black",
+          "source": "image"
+        },
+        {
+          "contrast": 6.246,
+          "hex": "#ff6b57",
+          "hue_error": 0.832,
+          "name": "bright_red",
+          "source": "substituted"
+        },
+        {
+          "contrast": 6.664,
+          "hex": "#84ab65",
+          "hue_error": 10.17,
+          "name": "bright_green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 13.9673,
+          "hex": "#e2eabf",
+          "hue_error": 6.326,
+          "name": "bright_yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7835,
+          "hex": "#82a5c5",
+          "hue_error": 17.679,
+          "name": "bright_blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.8293,
+          "hex": "#ff5bff",
+          "hue_error": 0.531,
+          "name": "bright_magenta",
+          "source": "substituted"
+        },
+        {
+          "contrast": 6.6914,
+          "hex": "#7da6b9",
+          "hue_error": 33.349,
+          "name": "bright_cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 17.3806,
+          "hex": "#fbffff",
+          "hue_error": null,
+          "name": "bright_white",
+          "source": "image"
+        }
+      ],
+      "substituted": [
+        "red",
+        "magenta",
+        "bright_red",
+        "bright_magenta"
+      ],
+      "worst_pair_distance": 0.1004,
+      "worst_text_contrast": 4.5008
+    },
+    {
+      "background": "#0c0f18",
+      "dark": true,
+      "image": "dim",
+      "slots": [
+        {
+          "contrast": 1.0152,
+          "hex": "#0c0d10",
+          "hue_error": null,
+          "name": "black",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5463,
+          "hex": "#a76c68",
+          "hue_error": 5.369,
+          "name": "red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5354,
+          "hex": "#58865b",
+          "hue_error": 3.458,
+          "name": "green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5437,
+          "hex": "#7b7f4d",
+          "hue_error": 2.542,
+          "name": "yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5495,
+          "hex": "#687aaf",
+          "hue_error": 5.282,
+          "name": "blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.517,
+          "hex": "#9e6a96",
+          "hue_error": 3.855,
+          "name": "magenta",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5684,
+          "hex": "#57847f",
+          "hue_error": 7.649,
+          "name": "cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 11.6875,
+          "hex": "#c9cace",
+          "hue_error": null,
+          "name": "white",
+          "source": "image"
+        },
+        {
+          "contrast": 1.7624,
+          "hex": "#3c3d40",
+          "hue_error": null,
+          "name": "bright_black",
+          "source": "image"
+        },
+        {
+          "contrast": 6.8392,
+          "hex": "#c18e8a",
+          "hue_error": 5.342,
+          "name": "bright_red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7756,
+          "hex": "#7aa47d",
+          "hue_error": 4.039,
+          "name": "bright_green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.755,
+          "hex": "#999d70",
+          "hue_error": 2.42,
+          "name": "bright_yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7745,
+          "hex": "#839bc2",
+          "hue_error": 4.029,
+          "name": "bright_blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7501,
+          "hex": "#b18eb5",
+          "hue_error": 5.445,
+          "name": "bright_magenta",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.7811,
+          "hex": "#78a1a5",
+          "hue_error": 8.887,
+          "name": "bright_cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 19.0717,
+          "hex": "#fdffff",
+          "hue_error": null,
+          "name": "bright_white",
+          "source": "image"
+        }
+      ],
+      "substituted": [],
+      "worst_pair_distance": 0.1009,
+      "worst_text_contrast": 4.517
+    },
+    {
+      "background": "#f2eee3",
+      "dark": false,
+      "image": "paper",
+      "slots": [
+        {
+          "contrast": 16.756,
+          "hex": "#0e0d0b",
+          "hue_error": null,
+          "name": "black",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5123,
+          "hex": "#bd4333",
+          "hue_error": 1.125,
+          "name": "red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5449,
+          "hex": "#447836",
+          "hue_error": 3.146,
+          "name": "green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.5357,
+          "hex": "#866800",
+          "hue_error": 21.052,
+          "name": "yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 4.8803,
+          "hex": "#4466a8",
+          "hue_error": 1.537,
+          "name": "blue",
+          "source": "image"
+        },
+        {
+          "contrast": 4.8246,
+          "hex": "#9b4895",
+          "hue_error": 1.844,
+          "name": "magenta",
+          "source": "image"
+        },
+        {
+          "contrast": 4.5254,
+          "hex": "#22777d",
+          "hue_error": 7.194,
+          "name": "cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 1.4138,
+          "hex": "#cbcac7",
+          "hue_error": null,
+          "name": "white",
+          "source": "image"
+        },
+        {
+          "contrast": 9.3691,
+          "hex": "#3e3d3a",
+          "hue_error": null,
+          "name": "bright_black",
+          "source": "image"
+        },
+        {
+          "contrast": 6.9561,
+          "hex": "#992220",
+          "hue_error": 2.403,
+          "name": "bright_red",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 7.142,
+          "hex": "#2e5823",
+          "hue_error": 2.989,
+          "name": "bright_green",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 6.9804,
+          "hex": "#684b00",
+          "hue_error": 26.751,
+          "name": "bright_yellow",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 7.6213,
+          "hex": "#2b478b",
+          "hue_error": 0.829,
+          "name": "bright_blue",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 7.4959,
+          "hex": "#762c7b",
+          "hue_error": 3.225,
+          "name": "bright_magenta",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 7.0488,
+          "hex": "#005958",
+          "hue_error": 1.33,
+          "name": "bright_cyan",
+          "source": "image, relit"
+        },
+        {
+          "contrast": 1.1572,
+          "hex": "#fffffc",
+          "hue_error": null,
+          "name": "bright_white",
+          "source": "image"
+        }
+      ],
+      "substituted": [],
+      "worst_pair_distance": 0.1013,
+      "worst_text_contrast": 4.5123
+    }
+  ],
+  "min_contrast": 4.5,
+  "min_pair_distance": 0.1
+}
