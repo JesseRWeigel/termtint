@@ -1,5 +1,6 @@
 """The assignment, including a constructed case where the obvious algorithm gets it wrong."""
 
+import contextlib
 import itertools
 import unittest
 
@@ -7,7 +8,34 @@ import numpy as np
 
 from termtint.assign import (INFEASIBLE, MIN_CHROMA, assign_chromatic, greedy_chromatic,
                              hungarian, slot_cost, total_cost)
-from termtint.slots import BY_NAME, CHROMATIC
+from termtint.color import chroma, hue_angle, hue_difference
+from termtint.slots import BY_NAME, CHROMATIC, TOLERANCE
+
+
+@contextlib.contextmanager
+def _tolerance(family, value):
+    """Temporarily change one family's tolerance, restoring it however the block exits."""
+    original = TOLERANCE[family]
+    TOLERANCE[family] = value
+    try:
+        yield
+    finally:
+        TOLERANCE[family] = original
+
+
+def _nearest_colour_to_hue(target):
+    """The coarse-grid 8-bit colour whose hue is closest to `target`, with real chroma."""
+    best, best_error = None, 1e9
+    for red in range(40, 256, 12):
+        for green in range(40, 256, 12):
+            for blue in range(40, 256, 12):
+                rgb = (red, green, blue)
+                if chroma(rgb) < 0.08:
+                    continue
+                error = hue_difference(hue_angle(rgb), target)
+                if error < best_error:
+                    best, best_error = rgb, error
+    return best
 
 
 class TestHungarian(unittest.TestCase):
@@ -127,3 +155,68 @@ class TestGreedyLosesToOptimal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SabotagesFoundByLooking(unittest.TestCase):
+    """Three claims the suite asserted loosely enough that breaking them changed nothing.
+
+    Each was a gate 3 failure: the sabotage moved the measurement and every test still passed.
+    """
+
+    def setUp(self):
+        self.background = (12, 12, 16)
+        self.candidates = [
+            (255, 90, 80), (200, 120, 60), (180, 100, 55),
+            (60, 180, 70), (120, 220, 130),
+            (220, 200, 70), (240, 225, 130),
+            (70, 110, 220), (130, 160, 245),
+            (190, 80, 190), (220, 140, 220),
+            (80, 200, 205), (140, 230, 235),
+        ]
+
+    def test_the_hue_error_is_divided_by_the_family_tolerance(self):
+        """Isolated so that only the weighting can move the answer.
+
+        Comparing yellow against blue does not work: `slot_cost` also charges for low chroma and
+        for distance from the wanted lightness, and those terms swamp the hue term for any two
+        real colours, so the ratio between families says more about the colours than about the
+        weighting. The clean experiment holds EVERYTHING constant except the tolerance, by pricing
+        one colour against one slot twice with the divisor changed underneath it.
+
+        `TOLERANCE` is keyed by family, so a family with twice the tolerance must halve the hue
+        term and leave every other term untouched. Unweighted, both prices are equal.
+        """
+        slot = BY_NAME["yellow"]
+        off_hue = _nearest_colour_to_hue((slot.hue + 12.0) % 360.0)
+        on_hue = _nearest_colour_to_hue(slot.hue)
+
+        base = TOLERANCE[slot.family]
+        tight = slot_cost(slot, off_hue, self.background)
+        with _tolerance(slot.family, base * 2.0):
+            loose = slot_cost(slot, off_hue, self.background)
+
+        self.assertLess(loose, tight,
+                        "doubling the family tolerance did not make an off hue cheaper, so the "
+                        "error is not being divided by it")
+        # The hue term is the only thing that moved, and it should have halved. Everything else in
+        # the cost is identical between the two calls.
+        hue_term = hue_difference(hue_angle(off_hue), slot.hue) / base
+        self.assertAlmostEqual(tight - loose, hue_term / 2.0, places=9)
+
+        # And the on-hue colour is cheaper than the off-hue one, so the term has the right sign.
+        self.assertLess(slot_cost(slot, on_hue, self.background), tight)
+
+    def test_assignment_is_strictly_better_than_greedy_somewhere(self):
+        """"No worse than greedy" is satisfied by BEING greedy.
+
+        The existing comparison used assertLessEqual, so replacing the optimal assignment with the
+        greedy one made the two sides identical and the assertion held. A claim about optimality
+        has to have a case where the two differ, or it is a claim about nothing.
+        """
+        optimal = assign_chromatic(self.candidates, self.background)
+        greedy = greedy_chromatic(self.candidates, self.background)
+        optimal_cost = total_cost(optimal, self.candidates, self.background)
+        greedy_cost = total_cost(greedy, self.candidates, self.background)
+        self.assertLess(optimal_cost, greedy_cost,
+                        f"optimal {optimal_cost:.4f} did not beat greedy {greedy_cost:.4f} on a "
+                        f"fixture chosen because greedy strands a slot")

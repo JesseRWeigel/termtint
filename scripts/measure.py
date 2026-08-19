@@ -23,9 +23,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from termtint.color import to_hex  # noqa: E402
+from termtint.emit import FORMATS  # noqa: E402
+from termtint.extract import candidates  # noqa: E402
 from termtint.theme import MIN_CONTRAST, build  # noqa: E402
 
-CASES = (("vivid", True), ("forest", True), ("dim", True), ("paper", False), ("paper", True))
+CASES = (("vivid", True), ("forest", True), ("dim", True), ("paper", False),
+         ("paper", True), ("oversize", True))
 
 
 def measure() -> dict:
@@ -65,7 +68,35 @@ def measure() -> dict:
     except ValueError as error:
         refusal = str(error)
 
-    payload = {"cases": results, "achromatic_refusal": refusal}
+    # The emitted files, and the clusters they came from. Neither was measured, and the sabotage
+    # suite proved what that cost: eight attacks APPLIED, broke something real, and moved nothing,
+    # because the fingerprint watched only the theme object in the middle of the pipeline. Both
+    # ends were invisible. Windows Terminal silently ignoring a scheme that says "magenta" where
+    # it requires "purple" is a shipped bug the measurement could not see, and so was a theme name
+    # interpolated into JSON without escaping.
+    #
+    # A fingerprint should watch what the project HANDS OVER, not just what it computes.
+    emitted = {}
+    extracted = {}
+    for name, dark in CASES:
+        path = os.path.join(ROOT, "tests", "images", f"{name}.png")
+        try:
+            theme = build(path, dark=dark)
+        except ValueError:
+            continue
+        # The name carries a quote and a backslash on purpose: an emitter that interpolates it
+        # into JSON or TOML without escaping produces something that no longer parses, and that
+        # has to be visible here rather than only in a test.
+        emitted[name] = {fmt: render(theme, 'a "quoted" name \\ here')
+                         for fmt, (render, _) in sorted(FORMATS.items())}
+        colours, weights = candidates(path, seed=0)
+        extracted[name] = {
+            "colours": [list(map(int, rgb)) for rgb in colours],
+            "weights": [round(float(w), 8) for w in weights],
+        }
+
+    payload = {"cases": results, "achromatic_refusal": refusal,
+               "emitted": emitted, "extracted": extracted}
     payload["digest"] = hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return payload

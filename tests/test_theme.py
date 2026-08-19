@@ -178,3 +178,125 @@ class TestNamesCannotSmuggle(unittest.TestCase):
         for name in names:
             self.assertEqual(_safe_name(name), name,
                              "the default name is eaten by the project's own sanitiser")
+
+
+class RepairTakesTheSmallestMove(unittest.TestCase):
+    """The claim `repair_contrast` makes in its own comment, asserted rather than assumed.
+
+    A gate 3 failure found this: replacing `if best is None or move < best[0]` with
+    `if best is None` makes the function keep the FIRST lightness that clears the bar instead of
+    the closest one. The grid runs from 0.0 upward, so on a dark background the first acceptable
+    lightness is roughly the darkest one that works, and the result is defensible enough to look
+    fine. Every test still passed, because they all asked whether the floor was cleared and none
+    asked whether the palette had been thrown away to clear it.
+    """
+
+    # A LIGHT background, deliberately. On a dark one this bug is invisible: the lightness grid
+    # ascends from 0.0, so the first value that clears the floor is also the closest one, and
+    # "keep the first" and "keep the closest" agree. They only diverge when the nearest fix is
+    # DOWNWARD, which is every slot of every light theme. The first version of this test used a
+    # dark background and the sabotage suite walked straight past it.
+    BACKGROUND = (242, 238, 227)
+    FLOOR = 4.5
+
+    def test_no_closer_lightness_would_have_cleared_the_floor(self):
+        """Recompute the search independently and require the answer to be the true minimum."""
+        from termtint.repair import CHROMA_STEPS, LIGHTNESS_STEPS, _recolor, repair_contrast
+        from termtint.color import contrast_ratio, to_oklab
+        import numpy as np
+
+        colour = (196, 150, 60)         # a golden yellow, unreadable on light paper
+        repaired, report = repair_contrast(colour, self.BACKGROUND, self.FLOOR)
+        self.assertTrue(report["changed"])
+        self.assertGreaterEqual(contrast_ratio(repaired, self.BACKGROUND), self.FLOOR)
+
+        lab = to_oklab(colour)
+        start = float(lab[0])
+        chosen_move = abs(report["lightness_shift"])
+
+        # Every lightness on the same grid, at the chroma level the repair settled on.
+        closer_that_would_work = []
+        for lightness in np.linspace(0.0, 1.0, LIGHTNESS_STEPS):
+            move = abs(float(lightness) - start)
+            if move >= chosen_move - 1e-12:
+                continue
+            candidate = _recolor(lab, float(lightness), report["chroma_scale"])
+            if contrast_ratio(candidate, self.BACKGROUND) >= self.FLOOR:
+                closer_that_would_work.append((move, candidate))
+
+        self.assertEqual(closer_that_would_work, [],
+                         f"the repair moved {chosen_move:.4f} in lightness when "
+                         f"{len(closer_that_would_work)} closer options also cleared the floor")
+
+    def test_it_does_not_overshoot_to_black(self):
+        """The failure mode the smallest-move rule exists to prevent, measured.
+
+        Keeping the first acceptable lightness instead of the closest turns this golden yellow
+        into (0, 4, 0) at contrast 17.8, when (144, 100, 0) at 4.52 was available. That is not a
+        dimmer yellow, it is black, and every warm slot in a light theme goes the same way.
+        """
+        from termtint.repair import repair_contrast
+        from termtint.color import contrast_ratio
+        repaired, report = repair_contrast((196, 150, 60), self.BACKGROUND, self.FLOOR)
+        self.assertGreater(max(repaired), 60,
+                           f"the repair collapsed the colour to near black: {repaired}")
+        # It cleared the floor without hugely overshooting it, which is what "closest" means here.
+        self.assertLess(report["contrast"], self.FLOOR * 2.0,
+                        f"contrast {report['contrast']:.2f} is far past the {self.FLOOR} floor, "
+                        f"so the colour was moved much further than it needed to be")
+
+    def test_a_colour_that_already_clears_the_floor_is_left_alone(self):
+        from termtint.repair import repair_contrast
+        bright = (20, 18, 16)
+        repaired, report = repair_contrast(bright, self.BACKGROUND, self.FLOOR)
+        self.assertFalse(report["changed"])
+        self.assertEqual(repaired, bright)
+
+
+class SeparationSolvesBothConstraintsAtOnce(unittest.TestCase):
+    """The joint constraint, asserted rather than described in a docstring.
+
+    `separate_pair` accepts a lightness only if it clears the distance floor AND the contrast
+    floor together. Solving them in sequence looks correct and is not: separating first and
+    repairing contrast afterwards drags the colour back toward the partner it was just moved away
+    from, and on an achromatic image that collapsed every bright/normal pair to a distance of
+    0.004 while both halves reported success.
+
+    None of the four shipped fixtures reproduces that, so the sabotage that restores the
+    sequential bug moved no fingerprint at all. The case is constructed here instead.
+    """
+
+    def test_the_returned_bright_clears_both_floors(self):
+        from termtint.color import contrast_ratio, oklab_distance
+        from termtint.repair import separate_pair
+
+        background = (14, 14, 18)
+        # A pair that starts far too close together AND too dark to read, so both constraints bind
+        # at once, which is exactly where solving them in sequence goes wrong.
+        normal = (86, 40, 40)
+        bright = (88, 42, 42)
+        result, report = separate_pair(normal, bright, background,
+                                       minimum_distance=0.10, minimum_contrast=4.5)
+
+        self.assertGreaterEqual(oklab_distance(normal, result), 0.10 - 1e-9,
+                                f"{result} is only {oklab_distance(normal, result):.4f} from its "
+                                f"partner")
+        self.assertGreaterEqual(contrast_ratio(result, background), 4.5 - 1e-9,
+                                f"{result} is only {contrast_ratio(result, background):.2f} "
+                                f"against the background")
+        self.assertTrue(report["changed"])
+
+    def test_a_pair_already_clearing_both_floors_is_left_alone(self):
+        from termtint.repair import separate_pair
+        background = (14, 14, 18)
+        result, report = separate_pair((150, 60, 60), (240, 150, 150), background,
+                                       minimum_distance=0.10, minimum_contrast=4.5)
+        self.assertFalse(report["changed"])
+        self.assertEqual(result, (240, 150, 150))
+
+    def test_it_is_the_bright_one_that_moves(self):
+        """The normal slots carry the colours the image supplied; the bright ones are derived."""
+        from termtint.repair import separate_pair
+        normal = (86, 40, 40)
+        result, _ = separate_pair(normal, (88, 42, 42), (14, 14, 18), 0.10, 4.5)
+        self.assertNotEqual(result, normal)
